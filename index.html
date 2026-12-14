@@ -3908,6 +3908,7 @@ function deleteWorkouts(ids){
    Add a line here with each merge. */
 const REPO_URL='https://github.com/sonusario/IntervalTimer',HUB_URL='https://sonusario.github.io/';
 const CHANGES=[
+  ['2026-12-14','Fitness Paths can send routines straight here (no file), and finishing one ticks the session off back in Fitness Paths'],
   ['2026-11-15','The ring no longer shows bits of both halves as an interval runs out; a long routine\u2019s progress rail scrolls; descriptions sit under the timer by default; Check for update and Reload in About'],
   ['2026-11-14','Export and import whole folders, folders within folders included; description text for any interval, shown on its own panel while running; routine lengths read as h:mm:ss first'],
   ['2026-11-12','Installs on Android as its own app (Interval, with its icon) instead of a shortcut named after the site'],
@@ -4111,6 +4112,24 @@ function importRoutines(){
   pickFile('application/json,.json',async f=>{
     let data=null;
     try{data=JSON.parse(await readText(f))}catch(e){}
+    offerImport(data);
+  });
+}
+/* Routines another app on this site left in the inbox: Fitness Paths writes them to
+   localStorage 'interval:inbox' (the two apps share the origin), and they are offered
+   here the same way a file is, one file at a time. */
+const INBOX='interval:inbox';
+function checkInbox(){
+  if($('#sheet').classList.contains('open'))return;
+  let box=[];
+  try{box=JSON.parse(localStorage.getItem(INBOX)||'[]')}catch(e){box=[]}
+  if(!Array.isArray(box)||!box.length)return;
+  const [first,...rest]=box;
+  try{if(rest.length)localStorage.setItem(INBOX,JSON.stringify(rest));else localStorage.removeItem(INBOX)}catch(e){}
+  if(first&&first.file)offerImport(first.file,String(first.from||'Another app').slice(0,40),checkInbox);
+}
+function offerImport(data,from,after){
+  {
     const got=routinesInFile(data);
     if(!got)return toast('That file has no Interval routines');
     const raw=got.list.filter(w=>w&&typeof w==='object'&&Array.isArray(w.intervals));
@@ -4135,7 +4154,7 @@ function importRoutines(){
       const {fset,wIn,list}=pick(),subs=list.filter(w=>!on.has(w.id)&&!wIn.has(w.id));
       const nf=fset.size,n=list.length;
       openSheet(`<h4>Import routines</h4>
-        <p class="small">${got.from==='backup'?'From a backup file. Only routines and their folders are added; nothing on this device is replaced, and media is left out.':'They are added as new routines next to yours, folders and all. Nothing on this device is replaced.'}</p>
+        <p class="small">${from?`Sent from ${esc(from)}. `:''}${got.from==='backup'?'From a backup file. Only routines and their folders are added; nothing on this device is replaced, and media is left out.':'They are added as new routines next to yours, folders and all. Nothing on this device is replaced.'}</p>
         <div class="menu picklist">
           ${topF.map(x=>{const k=kidsOf(x.id);return `<button data-keep="f:${esc(x.id)}" class="swrow" role="switch" aria-checked="${onF.has(x.id)}">${ui('folder')}<span class="sl">${esc(x.name)}<small>${[k.w.length?plural(k.w.length,'routine'):'',k.f.length?plural(k.f.length,'folder'):''].filter(Boolean).join(' · ')||'Empty'}</small></span><span class="switch"></span></button>`}).join('')}
           ${top.map(w=>`<button data-keep="r:${esc(w.id)}" class="swrow" role="switch" aria-checked="${on.has(w.id)}"><span class="dot" style="background:${esc(w.color)};width:10px;height:10px;border-radius:50%;flex:none"></span><span class="sl">${esc(w.name)}<small>${plural(w.intervals.length,'interval')}</small></span><span class="switch"></span></button>`).join('')}
@@ -4143,11 +4162,11 @@ function importRoutines(){
         ${subs.length?`<p class="small">Also added as subroutines: ${subs.map(w=>esc(w.name)).join(', ')}.</p>`:''}
         ${nf?`<p class="small">Adds ${[plural(nf,'folder'),n?plural(n,'routine'):''].filter(Boolean).join(' and ')}.</p>`:''}
         <div class="dialfoot"><button class="btn" data-v="no">Cancel</button><button class="btn pri" data-v="go" ${n||nf?'':'disabled'}>${nf?'Import':`Import ${n?plural(n,'routine'):''}`}</button></div>`,
-      v=>{if(v==='go'){const g=pick();addImported(g.list,ids,folders.filter(x=>g.fset.has(x.id)))}},
+      v=>{if(v==='go'){const g=pick();addImported(g.list,ids,folders.filter(x=>g.fset.has(x.id)))}if(after)setTimeout(after,300)},
       {onKeep:k=>{const id=k.slice(2),set=k[0]==='f'?onF:on;set.has(id)?set.delete(id):set.add(id);const sc=$('.sheetin').scrollTop;draw();$('.sheetin').scrollTop=sc}});
     };
     draw();
-  });
+  }
 }
 /* Fresh IDs throughout; subroutine links follow their routine to its new ID, and
    folders keep their shape, hung under the folder you are in. */
@@ -5546,6 +5565,18 @@ function logRun(r){
   r.logId=e.id;
   (S.workouts.some(w=>w.id===r.wid)?S.history:S.archive).push(e);
   save();
+  reportRun(r,sec);
+}
+/* A routine from Fitness Paths carries fpp.key, the session it came from. When it has
+   been run through, say so in that app's inbox, and it ticks the session off. */
+function reportRun(r,sec){
+  const key=r.w?.fpp?.key;
+  if(typeof key!=='string'||!r.done)return;
+  try{
+    const box=JSON.parse(localStorage.getItem('fpp:inbox')||'[]');
+    box.push({key,at:Date.now(),seconds:sec,name:r.w.name});
+    localStorage.setItem('fpp:inbox',JSON.stringify(box.slice(-50)));
+  }catch(e){}
 }
 const findSession=id=>id?S.history.find(e=>e.id===id)||S.archive.find(e=>e.id===id)||null:null;
 function setSessionHow(e,how){
@@ -6749,7 +6780,7 @@ function bindRun(){
   $('#miniRun').onclick=()=>{const r=pillRun();if(r)openRunner(r.id)};
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){stopBeat();heartbeat();return}
-    ensureAudio();wakeLock=null;tickRuns();heartbeat();
+    ensureAudio();wakeLock=null;tickRuns();heartbeat();checkInbox();
     if(runs.some(r=>r.w&&!r.done))requestWake();
     if(runVisible()){renderRunner();beat()}
   });
@@ -6876,7 +6907,7 @@ const justSorted=el=>Date.now()-(el._sorted||0)<300;
    The manifest is built at run time so start_url and scope point at wherever this
    file is served from. A service worker has to be its own file, so the app offers
    to save one next to itself; without it Chromium browsers withhold Install. */
-const APP_BUILD='5.16 (2026.11.15)';
+const APP_BUILD='5.17 (2026.12.14)';
 const PWA={prompt:null,sw:null,update:false,checking:false,installed:matchMedia('(display-mode: standalone)').matches};
 /* The worker tells us when the copy it just fetched differs from the one on screen.
    Nothing is forced: the bar only shows on the dashboard, so a running routine is
@@ -7253,6 +7284,8 @@ async function sweepOrphans(){
   tickRuns();
   pump();heartbeat();
   setTimeout(sweepOrphans,5000);
+  setTimeout(checkInbox,400);
+  addEventListener('storage',e=>{if(e.key===INBOX&&e.newValue)checkInbox()});
   if(!Store.durable)setTimeout(()=>toast('This browser is limiting storage, so changes may not be kept'),800);
 })();
 </script>
