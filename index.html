@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Interval</title>
 <meta name="description" content="Interval routine timer">
-<meta name="theme-color" content="#1A1D2E">
+<meta name="theme-color" content="#16181C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,8 +20,8 @@
 <style>
 :root{
   /* Brand tokens — swap this block to re-skin as a different app */
-  --bg:#1A1D2E; --s1:#23273B; --s2:#2D3249; --s3:#383E58; --line:#3E4563;
-  --tx:#F2F0EA; --mu:#9AA0B8; --ac:#FFD23F; --ac-ink:#231B00; --bad:#FF5C7A;
+  --bg:#16181C; --s1:#202227; --s2:#2A2D33; --s3:#363940; --line:#41444C;
+  --tx:#F2F0EA; --mu:#A0A3AB; --ac:#FFD23F; --ac-ink:#231B00; --bad:#FF5C7A;
   --r:18px;
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
@@ -68,9 +68,11 @@ input{font:inherit;color:inherit}
 .playbtn{grid-area:play;justify-self:center;width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--ci,#15131f);display:grid;place-items:center}
 .playbtn .icon{width:18px;height:18px;margin-left:2px}
 .wcard.live .playbtn{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent)}
-.newcard{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:2px dashed var(--line);border-radius:var(--r);color:var(--mu);padding:20px}
-.newcard b{font-size:18px;color:var(--tx);font-weight:600}
-.newcard .icon{width:34px;height:34px;color:var(--ac)}
+.empty{flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:48px 16px 8px;text-align:center}
+.empty p{margin:0;color:var(--mu);font-size:15px;line-height:1.4}
+.newcard{display:inline-flex;align-items:center;gap:8px;background:var(--ac);color:var(--ac-ink);border-radius:999px;padding:12px 22px 12px 18px}
+.newcard b{font-size:17px;font-weight:700}
+.newcard .icon{width:20px;height:20px}
 
 /* Railroad timeline */
 .rail{position:relative;display:flex;align-items:center;height:32px;margin-top:10px;overflow:hidden}
@@ -134,9 +136,9 @@ input{font:inherit;color:inherit}
 .menu.sublist .dot,.menu.seslist .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .prev.red{color:var(--bad)}
 .linkb{color:var(--ac);text-decoration:underline;text-underline-offset:2px;font:inherit}
-.rng{display:flex;background:var(--s2);border-radius:10px;padding:3px}
+.rng{display:flex;gap:2px}
 .rng button{padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mu)}
-.rng button.on{background:var(--s3);color:var(--tx)}
+.rng button.on{background:var(--s2);color:var(--tx)}
 .chart{flex:1;min-height:0;position:relative;margin-top:6px;overflow:hidden}
 .chart.archive{flex:none;height:210px;margin:4px 6px 0}
 .chart svg{display:block}
@@ -309,7 +311,7 @@ body[data-screen=dash] #toast{bottom:calc(var(--peek) + 84px)}
 .recents{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .recents::-webkit-scrollbar{display:none}
 .recents.hidden{display:none}
-.rclab{flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--mu);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.rclab{flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--mu);font-size:13px;font-weight:600}
 .rchip{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:46vw;padding:6px 11px;border-radius:999px;background:var(--s1);font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rchip:active{background:var(--s2)}
 .rchip i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
@@ -522,8 +524,9 @@ body[data-screen=dash] #toast{bottom:calc(var(--peek) + 84px)}
 .rtitle{font-size:clamp(16px,4.6vw,22px);font-size:clamp(11px,6.4cqi,22px);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .rtime{font-family:var(--disp);font-size:clamp(56px,19vw,104px);font-size:clamp(24px,30cqi,104px);font-weight:700;line-height:.95;white-space:nowrap}
 .rtime.long{font-size:clamp(20px,21cqi,76px)}
-#run.paused .rtime{animation:blink 1.1s steps(2) infinite}
-@keyframes blink{50%{opacity:.35}}
+/* paused: a calm, static label instead of a blinking time */
+#run.paused .rtime{opacity:.6}
+#run.paused .rin::after{content:"Paused";font-size:clamp(11px,4.2cqi,15px);font-weight:600;color:var(--mu);margin-top:4px}
 .rnext{color:var(--mu);font-size:15px;line-height:20px;min-height:20px;max-width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* The finished and scheduled screens have room to breathe, so let their note wrap. */
 .rnext.wrap{white-space:pre-line;text-wrap:balance}
@@ -610,7 +613,7 @@ select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .setlist{flex:1;overflow-y:auto;padding:4px 12px calc(28px + var(--sb))}
 body.pill .setlist{padding-bottom:calc(84px + var(--sb))}
 .sgroup{background:var(--s1);border-radius:var(--r);padding:6px;margin-bottom:14px}
-.sgroup h5{margin:8px 10px 4px;font-size:12px;font-weight:700;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
+.sgroup h5{margin:10px 10px 4px;font-size:14px;font-weight:600;color:var(--tx)}
 .srow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px;border-radius:12px;text-align:left;font-weight:600}
 button.srow:active{background:var(--s2)}
 .srow .sl{flex:1;min-width:0}
@@ -2682,8 +2685,9 @@ function renderCards(){
   $('#listbar').classList.toggle('hidden',!S.workouts.length&&!S.folders.length);
   $('#cards').classList.toggle('nodrag',sorting());
   if(!S.workouts.length&&!S.folders.length){
-    box.innerHTML=`<button class="newcard" id="newCard">${ui('plus')}<b>Create new routine</b><span>Build a sequence of timed intervals</span></button>
-      <button class="chip sample" id="sample">Load sample data</button>`;
+    box.innerHTML=`<div class="empty"><p>No routines yet. A routine is a sequence of timed intervals.</p>
+      <button class="newcard" id="newCard">${ui('plus')}<b>Create new routine</b></button>
+      <button class="chip sample" id="sample">Or load sample routines</button></div>`;
     fab.classList.add('hidden');
     $('#newCard').onclick=()=>openEditor(null,'dash');
     $('#sample').onclick=loadSample;
@@ -3582,13 +3586,13 @@ function renderSettings(){
       ${row('export','download','Save a backup file','')}
       ${row('import','upload','Restore from a backup','')}
       ${PWA.update?`<button class="srow upd" data-set="reload">${ui('flip')}<span class="sl">New version ready<small>Reload to use it</small></span><span class="val">Reload</span></button>`
-        :`<button class="srow" data-set="checkUpd" ${PWA.checking?'disabled':''}>${ui('flip')}<span class="sl">Check for a new version<small>Build ${esc(APP_BUILD)}</small></span><span class="val">${PWA.checking?'Checking…':'Check'}</span></button>`}
+        :`<button class="srow" data-set="checkUpd" ${PWA.checking?'disabled':''}>${ui('flip')}<span class="sl">Check for a new version<small>Version ${esc(APP_BUILD.split(' ')[0])}</small></span><span class="val">${PWA.checking?'Checking…':'Check'}</span></button>`}
       ${row('install','download','Install as an app',PWA.installed?'Installed':PWA.prompt?'Ready':'How to')}
       ${row('persist','shield','Protect data from browser cleanup','Checking…')}
       <p class="snote" id="storeNote"></p>
     </section>
     <section class="sgroup">${row('about','info','About Interval','')}</section>
-    <p class="snote about">Interval keeps everything in this browser, on this device. · Build ${esc(APP_BUILD)}</p>`;
+    <p class="snote about">Interval keeps everything in this browser, on this device. · Version ${esc(APP_BUILD.split(' ')[0])}</p>`;
   archRO?.disconnect();archRO?.observe($('#archChart'));
   renderArchiveChart();storageNote();
 }
@@ -3908,6 +3912,7 @@ function deleteWorkouts(ids){
    Add a line here with each merge. */
 const REPO_URL='https://github.com/sonusario/IntervalTimer',HUB_URL='https://sonusario.github.io/';
 const CHANGES=[
+  ['2026-12-14','Calmer look: neutral dark colours, a plain start screen, and a steady Paused label instead of a blinking time'],
   ['2026-12-14','Fitness Paths can send routines straight here (no file), and finishing one ticks the session off back in Fitness Paths'],
   ['2026-11-15','The ring no longer shows bits of both halves as an interval runs out; a long routine\u2019s progress rail scrolls; descriptions sit under the timer by default; Check for update and Reload in About'],
   ['2026-11-14','Export and import whole folders, folders within folders included; description text for any interval, shown on its own panel while running; routine lengths read as h:mm:ss first'],
@@ -3934,7 +3939,7 @@ const CHANGES=[
 function aboutSheet(){
   const link=(href,ic,label,val)=>`<a href="${href}" target="_blank" rel="noopener">${ui(ic)}<span class="sl">${label}</span><span class="val">${val}</span></a>`;
   openSheet(`<h4>About Interval</h4>
-    <p class="small">An interval timer for routines, kept entirely on this device. Build ${esc(APP_BUILD)}.</p>
+    <p class="small">An interval timer for routines, kept entirely on this device. Version ${esc(APP_BUILD.split(' ')[0])}.</p>
     <div class="menu">${link(REPO_URL,'ext','Source on GitHub','sonusario/IntervalTimer')}${link(HUB_URL,'home','More projects','sonusario.github.io')}
       <button data-keep="aupd">${ui('flip')}<span class="sl">Check for update</span><span class="val" id="aUpd">${aboutUpdLabel()}</span></button>
       <button data-keep="areload">${ui('restart')}<span class="sl">Reload</span><span class="val">Latest copy</span></button></div>
@@ -3949,7 +3954,7 @@ function aboutSheet(){
     }});
 }
 /* Check, and once a newer build is waiting, the same row offers it. */
-function aboutUpdLabel(){return PWA.update?'New version \u00b7 Reload':PWA.checking?'Checking\u2026':`Build ${APP_BUILD.split(' ')[0]}`}
+function aboutUpdLabel(){return PWA.update?'New version \u00b7 Reload':PWA.checking?'Checking\u2026':`Version ${APP_BUILD.split(' ')[0]}`}
 
 /* ---------- Backup ---------- */
 async function exportBackup(){
@@ -6907,7 +6912,7 @@ const justSorted=el=>Date.now()-(el._sorted||0)<300;
    The manifest is built at run time so start_url and scope point at wherever this
    file is served from. A service worker has to be its own file, so the app offers
    to save one next to itself; without it Chromium browsers withhold Install. */
-const APP_BUILD='5.17 (2026.12.14)';
+const APP_BUILD='5.18 (2026.12.14)';
 const PWA={prompt:null,sw:null,update:false,checking:false,installed:matchMedia('(display-mode: standalone)').matches};
 /* The worker tells us when the copy it just fetched differs from the one on screen.
    Nothing is forced: the bar only shows on the dashboard, so a running routine is
